@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'matheuspintovasto@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    // Tudo é privado: só o dono lê e altera.
+    match /{document=**} {
+      allow read, write: if isOwner();
+    }
+    // O catálogo público só lê a vitrine (sem preços) e as fotos.
+    match /config/publico {
+      allow read: if true;
+    }
+    match /fotos/{id} {
+      allow read: if true;
+    }
+  }
+}
