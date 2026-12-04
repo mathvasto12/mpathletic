@@ -81,7 +81,14 @@ function telaLogin(msg, mostrarSair) {
   el.querySelector('#fb-entrar').onclick = async () => {
     const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
     try { await signInWithPopup(auth, p); }
-    catch (e) { if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) await signInWithRedirect(auth, p); else document.getElementById('fb-msg').textContent = 'Não foi possível entrar. Tente de novo.'; }
+    catch (e) { if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) await signInWithRedirect(auth, p); else { const c = (e && e.code) || ''; const M = {
+      'auth/unauthorized-domain': 'Domínio não autorizado. No Firebase: Authentication → Configurações → Domínios autorizados → adicione mathvasto12.github.io',
+      'auth/operation-not-allowed': 'Login Google desativado. No Firebase: Authentication → Método de login → ative Google.',
+      'auth/configuration-not-found': 'Authentication ainda não foi iniciado no Firebase. Abra Authentication → Vamos começar → ative Google.',
+      'auth/popup-closed-by-user': 'A janela do Google foi fechada antes de terminar. Tente de novo.',
+      'auth/cancelled-popup-request': 'Tente de novo.',
+      'auth/network-request-failed': 'Sem internet. Verifique a conexão.' };
+      document.getElementById('fb-msg').textContent = (M[c] || 'Não foi possível entrar. Tente de novo.') + (c ? ' (' + c + ')' : ''); } }
   };
   const s = el.querySelector('#fb-sair'); if (s) s.onclick = () => signOut(auth);
 }
